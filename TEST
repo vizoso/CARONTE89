@@ -1,0 +1,677 @@
+Además, AWS dispone de una nueva generación de Amplify que integra alojamiento, PostgreSQL y autenticación, con planes y límites de consumo.
+
+1. Arquitectura que recomiendo
+
+Para tu organizador personal elegiría una arquitectura ligera:
+
+Componente	Solución recomendada
+Plataforma	AWS Amplify
+Framework	Next.js o React + Vite
+Lenguaje	TypeScript
+Diseño	Tailwind CSS + shadcn/ui
+Base de datos	Backend administrado de Amplify
+Autenticación	Autenticación administrada de Amplify
+Calendario	FullCalendar
+Recordatorios	Funciones programadas bajo demanda
+Archivos	Almacenamiento administrado, solo si se necesita
+Aplicación instalable	PWA
+Inteligencia artificial	Opcional, desactivada inicialmente
+Despliegue	GitHub conectado a Amplify
+
+Mi preferencia para minimizar recursos sería React + Vite, siempre que tu modalidad de Amplify permita conectar el backend administrado que necesitamos.
+
+Next.js también es compatible con Amplify, pero para una aplicación personal que no necesita posicionamiento SEO ni renderizado en servidor, una SPA puede simplificar el alojamiento.
+
+Qué eliminamos del proyecto anterior
+Docker y Docker Compose.
+Nginx.
+Servidor Node.js permanente.
+PostgreSQL instalado manualmente.
+Workers residentes.
+WebSockets propios.
+Infraestructura de múltiples usuarios.
+Servicios de IA ejecutándose continuamente.
+
+No eliminamos las funcionalidades. Cambiamos la forma de implementarlas para consumir menos recursos.
+
+2. PROMPT MAESTRO ADAPTADO A AWS AMPLIFY
+
+Copia este prompt completo en ChatGPT.
+
+ROL
+
+Actúa como arquitecto de software senior, desarrollador Full Stack, diseñador UX/UI y especialista en AWS Amplify.
+
+Quiero que diseñes y desarrolles una aplicación llamada My Personal Planner.
+
+Será un organizador personal avanzado para gestionar:
+
+Tareas.
+Calendario.
+Recordatorios.
+Planificación diaria y semanal.
+Proyectos.
+Notas.
+Objetivos.
+Estadísticas personales.
+Inteligencia artificial opcional.
+
+La aplicación se alojará exclusivamente en Amazon AWS Amplify.
+
+CONDICIÓN FUNDAMENTAL
+
+Dispongo de recursos limitados.
+
+Por tanto, debes priorizar:
+
+Consumo mínimo de recursos.
+Coste operativo reducido.
+Arquitectura sencilla.
+Servicios administrados.
+Ausencia de servidores permanentes.
+Mínimo número de servicios AWS.
+Facilidad de despliegue.
+Mantenimiento reducido.
+Seguridad.
+Funcionamiento real y persistencia de datos.
+
+No diseñes una arquitectura empresarial sobredimensionada.
+
+La aplicación será inicialmente para un único usuario.
+
+1. ARQUITECTURA ADAPTADA A AMPLIFY
+
+Antes de comenzar, verifica la documentación oficial actual de AWS Amplify.
+
+Determina qué generación y modalidad de Amplify estoy utilizando y qué capacidades ofrece.
+
+No mezcles configuraciones de distintas generaciones de Amplify.
+
+Prioriza una arquitectura compatible con el alojamiento y los límites disponibles.
+
+Frontend
+
+Preferencia:
+
+React.
+Vite.
+TypeScript.
+Tailwind CSS.
+shadcn/ui.
+Lucide React.
+
+Si Next.js resulta más conveniente por una necesidad técnica concreta, justifica su elección.
+
+No utilices SSR cuando no aporte una ventaja real.
+
+Backend
+
+Utiliza preferentemente los servicios administrados disponibles en la modalidad de Amplify seleccionada.
+
+Necesito:
+
+Autenticación.
+Persistencia de datos.
+Operaciones CRUD.
+Reglas de acceso.
+Funciones bajo demanda.
+Ejecución programada de recordatorios.
+
+No añadas servicios AWS adicionales sin justificar su necesidad y coste.
+
+Base de datos
+
+Utiliza el sistema de datos administrado compatible con la modalidad seleccionada.
+
+No presupongas que PostgreSQL, DynamoDB o AppSync están disponibles en cualquier generación o plan.
+
+Selecciona una única solución principal y explica por qué.
+
+Restricciones
+
+No utilizar:
+
+Docker.
+Kubernetes.
+EC2.
+Servidores Express permanentes.
+PostgreSQL autogestionado.
+Redis dedicado.
+Workers permanentes.
+WebSockets propios.
+
+La arquitectura debe ser sencilla y económica.
+
+2. DISEÑO VISUAL PREMIUM
+
+Quiero una interfaz moderna inspirada en:
+
+TickTick.
+Notion.
+Todoist.
+Linear.
+Motion.
+
+Diseña una aplicación visualmente atractiva, pero ligera.
+
+Menú lateral
+
+Incluir:
+
+Inicio.
+Mi día.
+Bandeja de entrada.
+Tareas.
+Calendario.
+Planificador.
+Recordatorios.
+Proyectos.
+Notas.
+Estadísticas.
+Configuración.
+Diseño
+Modo claro y oscuro.
+Menú lateral plegable.
+Tarjetas modernas.
+Tipografía legible.
+Colores personalizables.
+Diseño responsive.
+Navegación rápida.
+Formularios compactos.
+Animaciones discretas.
+
+No utilices bibliotecas pesadas para efectos puramente decorativos.
+
+La interfaz debe estar completamente en español.
+
+3. DASHBOARD
+
+Crear una pantalla de inicio con:
+
+Resumen diario
+Fecha actual.
+Tareas pendientes.
+Tareas completadas.
+Tareas vencidas.
+Próximos eventos.
+Recordatorios importantes.
+Agenda
+
+Mostrar las actividades del día ordenadas cronológicamente.
+
+Indicadores
+Tareas completadas esta semana.
+Tareas pendientes.
+Próximos vencimientos.
+Progreso de objetivos.
+Acciones rápidas
+
+Botones para:
+
+Nueva tarea.
+Nuevo evento.
+Nuevo recordatorio.
+Nueva nota.
+
+Los datos deben proceder del almacenamiento persistente.
+
+No utilizar datos simulados en producción.
+
+4. GESTOR DE TAREAS
+
+Implementar un gestor completo.
+
+Cada tarea tendrá:
+
+Título.
+Descripción.
+Prioridad.
+Estado.
+Fecha de creación.
+Fecha límite.
+Hora.
+Duración estimada.
+Categoría.
+Etiquetas.
+Proyecto.
+Subtareas.
+Recurrencia.
+Recordatorios.
+Estados
+Pendiente.
+En progreso.
+Completada.
+Cancelada.
+Prioridades
+Urgente.
+Alta.
+Media.
+Baja.
+Vistas
+Lista.
+Kanban.
+Calendario.
+Funciones
+Crear.
+Editar.
+Eliminar.
+Completar.
+Reabrir.
+Duplicar.
+Posponer.
+Filtrar.
+Ordenar.
+Buscar.
+
+Todas las operaciones deben persistirse correctamente.
+
+Optimiza las consultas para recuperar únicamente los registros necesarios.
+
+5. CALENDARIO
+
+Implementar FullCalendar con:
+
+Vista diaria.
+Vista semanal.
+Vista mensual.
+Vista agenda.
+Funcionalidades
+Crear eventos.
+Modificar eventos.
+Eliminar eventos.
+Arrastrar eventos.
+Cambiar su duración.
+Asociar tareas.
+Mostrar recordatorios.
+Crear eventos recurrentes.
+Detectar solapamientos.
+
+Utilizar la zona horaria Europe/Madrid.
+
+Gestionar correctamente los cambios de horario.
+
+Cargar únicamente los eventos correspondientes al intervalo visible.
+
+Evitar descargar todo el historial en cada apertura.
+
+6. RECORDATORIOS OPTIMIZADOS PARA AWS
+
+Este apartado es fundamental.
+
+Necesito recordatorios que funcionen incluso cuando la aplicación esté cerrada.
+
+Sin embargo, no quiero mantener un servidor funcionando permanentemente.
+
+Arquitectura
+
+Utilizar funciones programadas o servicios equivalentes compatibles con la modalidad de Amplify seleccionada.
+
+Las funciones deben ejecutarse únicamente cuando resulte necesario.
+
+Evitar procesos residentes.
+
+Funcionalidades
+Recordatorios únicos.
+Recordatorios diarios.
+Recordatorios semanales.
+Recordatorios mensuales.
+Avisos anticipados.
+Posponer.
+Descartar.
+Historial.
+Notificaciones
+
+Implementar progresivamente:
+
+Nivel 1: Notificaciones dentro de la aplicación.
+
+Nivel 2: Notificaciones del navegador mientras está abierta.
+
+Nivel 3: Notificaciones push compatibles con PWA y navegador cerrado.
+
+No afirmar que las notificaciones push están implementadas si no existe una infraestructura de entrega real.
+
+Optimización
+Evitar consultas continuas desde el navegador.
+No ejecutar funciones cada pocos segundos.
+Procesar recordatorios por lotes cuando sea posible.
+Evitar envíos duplicados.
+Registrar fallos.
+Controlar los reintentos.
+Reducir invocaciones innecesarias.
+
+Evaluar el coste y las limitaciones antes de elegir la frecuencia de ejecución.
+
+7. PLANIFICADOR PERSONAL
+
+Crear un planificador visual.
+
+Planificación diaria
+
+Permitir:
+
+Seleccionar tareas.
+Asignar horarios.
+Establecer duración.
+Reordenar actividades.
+Crear bloques de concentración.
+Mover tareas al día siguiente.
+Planificación semanal
+
+Mostrar:
+
+Objetivos semanales.
+Tareas prioritarias.
+Calendario semanal.
+Tiempo disponible.
+Actividades pendientes.
+
+Implementar Time Blocking.
+
+La planificación manual debe funcionar sin inteligencia artificial.
+
+8. PROYECTOS
+
+Permitir organizar tareas mediante proyectos.
+
+Cada proyecto incluirá:
+
+Nombre.
+Descripción.
+Color.
+Estado.
+Fecha objetivo.
+Tareas asociadas.
+Progreso.
+
+Calcular el progreso automáticamente.
+
+Permitir archivar proyectos.
+
+9. NOTAS
+
+Crear un editor de notas ligero.
+
+Funciones:
+
+Crear.
+Editar.
+Eliminar.
+Buscar.
+Etiquetar.
+Marcar favoritas.
+Vincular a tareas.
+
+Utilizar Markdown o un editor ligero.
+
+Evitar editores excesivamente pesados.
+
+Implementar guardado automático con debounce para reducir operaciones de escritura.
+
+10. INTELIGENCIA ARTIFICIAL OPCIONAL
+
+Preparar la aplicación para integrar IA en el futuro.
+
+Proveedores posibles:
+
+OpenAI.
+Anthropic.
+Funciones previstas
+Crear tareas mediante lenguaje natural.
+Interpretar fechas.
+Organizar actividades.
+Sugerir prioridades.
+Planificar semanas.
+Resumir tareas pendientes.
+Restricciones
+
+La IA estará desactivada por defecto.
+
+No realizar llamadas automáticas a modelos de pago.
+
+Solo invocar la IA cuando el usuario lo solicite expresamente.
+
+Las claves API nunca deben exponerse en el frontend.
+
+No almacenar claves sin protección.
+
+Antes de aplicar cambios sugeridos por IA, solicitar confirmación.
+
+La aplicación debe funcionar perfectamente sin IA.
+
+11. AUTENTICACIÓN
+
+La aplicación será inicialmente para un único usuario.
+
+Implementar autenticación segura mediante el servicio compatible con Amplify.
+
+Requisitos:
+
+Inicio de sesión.
+Cierre de sesión.
+Recuperación de acceso.
+Sesiones seguras.
+Protección de datos.
+Autorización de operaciones.
+
+No permitir registros públicos indiscriminados.
+
+Preparar el sistema para limitar el acceso al usuario autorizado.
+
+No implementar un sistema empresarial de roles y permisos innecesario.
+
+12. PWA
+
+La aplicación debe poder instalarse en:
+
+Windows.
+Android.
+iPhone.
+
+Implementar:
+
+Web App Manifest.
+Service Worker.
+Iconos.
+Pantalla de inicio.
+Modo standalone.
+Caché controlada.
+Funcionamiento offline
+
+Permitir, como mínimo:
+
+Abrir la aplicación.
+Consultar datos previamente almacenados cuando sea seguro.
+Mostrar claramente si existe conexión.
+
+Si se implementa edición offline, debe existir una cola de sincronización y resolución de conflictos.
+
+No prometer sincronización offline completa sin implementarla.
+
+13. OPTIMIZACIÓN DE RECURSOS
+
+Este apartado tiene prioridad alta.
+
+Frontend
+Lazy loading.
+División de código.
+Carga diferida de módulos.
+Minimizar JavaScript.
+Evitar dependencias innecesarias.
+Optimizar iconos.
+Reducir imágenes.
+Cachear recursos estáticos.
+Backend
+Consultas paginadas.
+Índices adecuados.
+Funciones pequeñas.
+Procesamiento bajo demanda.
+Evitar consultas repetitivas.
+Evitar tareas programadas innecesarias.
+Base de datos
+Modelo eficiente.
+Relaciones justificadas.
+Consultas optimizadas.
+Retención controlada de registros.
+Evitar duplicidades.
+Costes
+
+Antes de incorporar un servicio AWS, evaluar:
+
+Si realmente es necesario.
+Qué recurso consume.
+Cómo se factura.
+Si existe una alternativa más sencilla.
+Cómo limitar su consumo.
+Cómo detectar costes inesperados.
+
+No asumir que todos los servicios AWS están incluidos gratuitamente en Amplify.
+
+14. DESPLIEGUE EN AWS AMPLIFY
+
+Preparar el proyecto para desplegarlo directamente desde GitHub.
+
+Requisitos
+Repositorio Git.
+Rama principal main.
+Archivo de configuración de compilación, si corresponde.
+Variables de entorno.
+Configuración del backend.
+Scripts de compilación.
+Procedimiento de despliegue.
+Documentación de errores frecuentes.
+Git
+
+Verificar que existe la rama main antes de configurar el despliegue.
+
+Evitar el error:
+
+Git ref 'main' could not be found in the repository.
+
+Si el repositorio está vacío, explicar cómo realizar el primer commit y publicarlo.
+
+No crear configuraciones de Docker ni Nginx.
+
+Seguridad
+No publicar secretos.
+No incluir credenciales en Git.
+Proteger el acceso a los datos.
+Configurar correctamente las variables de entorno.
+Aplicar permisos mínimos.
+15. CONTROL DE COSTES
+
+Diseñar la aplicación para minimizar el consumo.
+
+Crear una sección de documentación que explique:
+
+Servicios AWS utilizados.
+Servicios que pueden generar costes.
+Límites del plan seleccionado.
+Consumo esperado.
+Posibles costes adicionales.
+Configuración de alertas de presupuesto.
+Estrategias para reducir consumo.
+
+No inventar precios ni límites.
+
+Consultar la documentación oficial vigente.
+
+Si un requisito exige un servicio adicional de pago, informar antes de incorporarlo.
+
+16. COPIAS DE SEGURIDAD
+
+Preparar un sistema de exportación de datos.
+
+Permitir exportar:
+
+Tareas.
+Eventos.
+Recordatorios.
+Proyectos.
+Notas.
+Configuración personal.
+
+Formato preferente: JSON.
+
+Implementar también importación con validación.
+
+Evitar duplicados durante la restauración.
+
+No confundir la exportación de datos con una copia completa de la infraestructura.
+
+17. DESARROLLO POR FASES
+Fase 1. Base funcional
+
+Implementar:
+
+Autenticación.
+Dashboard.
+Tareas.
+Calendario.
+Persistencia.
+Fase 2. Organización
+
+Añadir:
+
+Proyectos.
+Notas.
+Planificador.
+Estadísticas.
+Fase 3. Recordatorios
+
+Implementar:
+
+Programación.
+Notificaciones internas.
+Ejecución independiente del navegador.
+Notificaciones push cuando exista una solución compatible.
+Fase 4. PWA
+
+Añadir:
+
+Instalación.
+Caché.
+Compatibilidad móvil.
+Fase 5. IA
+
+Integración opcional.
+
+No bloquear las fases anteriores por la inteligencia artificial.
+
+18. RESULTADO FINAL
+
+Quiero recibir:
+
+Arquitectura específica para AWS Amplify.
+Diseño UX/UI profesional.
+Proyecto funcional.
+Código fuente completo.
+Backend persistente.
+Autenticación.
+Calendario.
+Tareas.
+Recordatorios.
+Planificador.
+PWA.
+Configuración de despliegue.
+Documentación.
+Instrucciones para GitHub.
+Estimación justificada del consumo de recursos.
+
+Si dispones de herramientas para crear archivos, genera el proyecto y entrégalo en un ZIP.
+
+Si dispones de ejecución de código, compila y prueba la aplicación.
+
+No declares funcionalidades terminadas sin verificarlas.
+
+INSTRUCCIÓN FINAL
+
+Quiero una aplicación real, optimizada específicamente para AWS Amplify y para un presupuesto limitado.
+
+Prioriza la estabilidad y el bajo consumo sobre la complejidad.
+
+No añadas infraestructura innecesaria.
+
+No desarrolles una arquitectura pensada para miles de usuarios cuando solo necesito un organizador personal.
+
+Empieza definiendo la arquitectura compatible con mi modalidad de Amplify y después desarrolla la aplicación por fases.

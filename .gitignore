@@ -1,0 +1,7 @@
+node_modules/
+dist/
+*.tsbuildinfo
+amplify_outputs.json
+.env
+.env.*
+!.env.example

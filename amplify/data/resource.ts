@@ -1,0 +1,10 @@
+import { a, defineData, type ClientSchema } from '@aws-amplify/backend';
+
+const schema = a.schema({
+  Task: a.model({ title: a.string().required(), description: a.string(), status: a.string().required(), priority: a.string().required(), dueDate: a.date(), tags: a.string().array(), projectId: a.string() }).authorization(allow => [allow.owner()]),
+  Project: a.model({ name: a.string().required(), description: a.string(), color: a.string(), archived: a.boolean(), targetDate: a.date() }).authorization(allow => [allow.owner()]),
+  Note: a.model({ title: a.string().required(), content: a.string(), favorite: a.boolean() }).authorization(allow => [allow.owner()]),
+  Reminder: a.model({ title: a.string().required(), date: a.datetime().required(), completed: a.boolean() }).authorization(allow => [allow.owner()])
+});
+export type Schema = ClientSchema<typeof schema>;
+export const data = defineData({ schema });
