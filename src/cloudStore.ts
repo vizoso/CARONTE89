@@ -55,7 +55,7 @@ export function createCloudStore(backend: Backend) {
 
   return {
     async load(): Promise<PlannerData> {
-      const result: PlannerData = { tasks: [], projects: [], notes: [], files: [], reminders: [] };
+      const result: PlannerData = { tasks: [], projects: [], notes: [], files: [], reminders: [], knowledge: [], profiles: [] };
       const pageSize = 100;
       for (let offset = 0; ; offset += pageSize) {
         const { data, error } = await backend.from('planner_items').select('kind,id,body')
@@ -68,11 +68,13 @@ export function createCloudStore(backend: Backend) {
             case 'notes': result.notes.push(row.body); break;
             case 'files': result.files.push(row.body); break;
             case 'reminders': result.reminders.push(row.body); break;
+            case 'knowledge': result.knowledge.push(row.body); break;
+            case 'profiles': result.profiles.push(row.body); break;
           }
         }
         if (data.length < pageSize) break;
       }
-      const normalized = normalizeData(result, { tasks: [], projects: [], notes: [], files: [], reminders: [] });
+      const normalized = normalizeData(result, { tasks: [], projects: [], notes: [], files: [], reminders: [], knowledge: [], profiles: [] });
       normalized.tasks.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
       normalized.reminders.sort((a, b) => a.date.localeCompare(b.date));
       return normalized;
