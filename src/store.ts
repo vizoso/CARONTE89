@@ -8,11 +8,15 @@ const seed: PlannerData = {
   ],
   projects: [{ id: 'p1', name: 'Organización personal', description: 'Mantener el sistema simple y sostenible.', color: '#8b5cf6', archived: false }],
   notes: [{ id: 'n1', title: 'Ideas rápidas', content: 'Captura aquí lo que no quieres perder.', favorite: true, updatedAt: new Date().toISOString() }],
+  files: [],
   reminders: [{ id: 'r1', title: 'Revisar bandeja de entrada', date: new Date(Date.now() + 86400000).toISOString().slice(0, 10), completed: false }]
 };
 
 export function loadData(): PlannerData {
-  try { return JSON.parse(localStorage.getItem(KEY) ?? '') as PlannerData; } catch { return seed; }
+  try {
+    const stored = JSON.parse(localStorage.getItem(KEY) ?? '') as Partial<PlannerData>;
+    return { ...seed, ...stored, files: stored.files ?? [] };
+  } catch { return seed; }
 }
 export function saveData(data: PlannerData) { localStorage.setItem(KEY, JSON.stringify(data)); }
 export function uid(prefix: string) { return `${prefix}-${crypto.randomUUID?.() ?? Date.now()}`; }

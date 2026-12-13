@@ -1,28 +1,29 @@
 # My Personal Planner
 
-MVP de organizador personal en español, construido con React + Vite + TypeScript y preparado para AWS Amplify Gen 2.
+Organizador personal en español construido con React, Vite y TypeScript. La versión en la nube usa AWS Amplify Gen 3.
 
 ## Ejecutar localmente
 
 ```bash
-npm install
+npm ci
 npm run dev
 ```
 
-El MVP funciona en modo local usando `localStorage`, por lo que se puede revisar la UX sin una cuenta AWS. El archivo `amplify_outputs.json` se genera automáticamente al desplegar un sandbox; la aplicación lo detecta en runtime y mantiene el modo local si todavía no existe.
+Sin un backend configurado, la versión local guarda los datos en el navegador. Los datos locales previos se pueden exportar como JSON desde ese navegador. La sincronización en la nube comienza con los datos que guardes tras iniciar sesión.
 
-## Backend Amplify
+## Desplegar en Amplify Basic
 
-1. Instala y configura AWS CLI con una cuenta autorizada.
-2. Ejecuta `npx ampx sandbox` para crear el backend de desarrollo.
-3. La aplicación puede conectarse a los datos generados mediante `amplify_outputs.json`.
-4. Configura la rama `main` en Amplify Hosting y usa `amplify.yml`.
+Usa una versión de AWS CLI que incluya `amplifygen3`. La configuración de compilación y acceso está en `amplify.jsonc`. Las migraciones en `migrations/` crean la tabla y limitan el acceso a su propietario.
 
-El backend define autenticación por email y modelos `Task`, `Project`, `Note` y `Reminder`, todos con autorización por propietario. En esta primera iteración la UI usa `localStorage` como fallback explícito; la siguiente integración debe sustituir el repositorio local por `generateClient<Schema>()` y mantener las mismas entidades.
+```bash
+aws amplifygen3 deploy --app caronte89 --env production --region us-east-1
+```
+
+Abre la URL de producción en el móvil y en el PC e inicia sesión con la misma cuenta. La aplicación carga los cambios al abrirse, al volver a la ventana o al pulsar **Actualizar**.
 
 ## Costes y límites
 
-Los precios y límites de Amplify, Cognito, AppSync y DynamoDB dependen de la región y del plan vigentes. Consulta la [documentación oficial de precios de Amplify](https://docs.aws.amazon.com/amplify/latest/userguide/pricing.html) y configura alertas de AWS Budgets antes de activar un entorno productivo. No se incluyen Docker, EC2, PostgreSQL autogestionado, Redis ni workers permanentes.
+El plan Basic cuesta 0 USD al mes y pausa los recursos que agotan su cuota. Si dejas de usar el backend durante siete días, Amplify puede pausarlo hasta que lo reanudes. [Precios y límites de AWS Amplify](https://docs.aws.amazon.com/amplify/latest/userguide/pricing.html)
 
 ## Funcionalidades del MVP
 
@@ -30,7 +31,7 @@ Los precios y límites de Amplify, Cognito, AppSync y DynamoDB dependen de la re
 - Tareas con estados, prioridades, búsqueda, alta, finalización y borrado.
 - Calendario mensual ligero.
 - Proyectos con progreso.
-- Notas con guardado inmediato local.
+- Notas con guardado automático.
 - Recordatorios internos.
 - Exportación JSON.
 - Tema claro/oscuro y diseño responsive.

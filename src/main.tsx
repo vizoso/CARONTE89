@@ -1,14 +1,34 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
-import { Amplify } from 'aws-amplify';
+import { createClient } from '@aws-amplifygen3/backend-client-js';
 import App from './App';
+import CloudSession from './CloudSession';
+import type { Database } from './cloudStore';
+import { api } from './store';
+import type { PlannerData } from './types';
 import './styles.css';
 
-try {
-  void fetch('/amplify_outputs.json').then(response => response.ok ? response.json() : null).then(outputs => {
-    if (outputs && Object.keys(outputs).length > 0) Amplify.configure(outputs);
-  }).catch(() => undefined);
-} catch { /* La app funciona en modo local hasta desplegar el backend. */ }
+const backendUrl = import.meta.env.AMPLIFY_BACKEND_URL;
+const publishableKey = import.meta.env.AMPLIFY_BACKEND_PUBLISHABLE_KEY;
+const backend = backendUrl && publishableKey ? createClient<Database>(backendUrl, publishableKey) : undefined;
 
-if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js'));
-ReactDOM.createRoot(document.getElementById('root')!).render(<React.StrictMode><App /></React.StrictMode>);
+function LocalPlanner() {
+  const [data, setData] = React.useState(api.loadData);
+  function update(next: PlannerData) {
+    api.saveData(next);
+    setData(next);
+  }
+  return <App data={data} update={update} status="Guardado localmente" />;
+}
+
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    void navigator.serviceWorker.register('/sw.js').catch(error => console.error(error));
+  });
+}
+
+ReactDOM.createRoot(document.getElementById('root')!).render(
+  <React.StrictMode>
+    {backend ? <CloudSession backend={backend} /> : <LocalPlanner />}
+  </React.StrictMode>,
+);

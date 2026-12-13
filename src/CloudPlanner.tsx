@@ -1,0 +1,105 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import App from './App';
+import type { createCloudStore } from './cloudStore';
+import type { PlannerData } from './types';
+
+export default function CloudPlanner({ store, signOut, authError }: {
+  store: ReturnType<typeof createCloudStore>;
+  signOut: () => void;
+  authError: string;
+}) {
+  const [data, setData] = useState<PlannerData>();
+  const [status, setStatus] = useState('Cargando datos…');
+  const [failed, setFailed] = useState(false);
+  const saved = useRef<PlannerData>();
+  const latest = useRef<PlannerData>();
+  const pendingWrite = useRef<PlannerData>();
+  const saving = useRef(false);
+  const readInProgress = useRef(false);
+
+  const refresh = useCallback(async () => {
+    if (readInProgress.current || saving.current || saved.current !== latest.current) return;
+    readInProgress.current = true;
+    const snapshot = latest.current;
+    try {
+      const current = await store.load();
+      if (latest.current !== snapshot || saving.current) return;
+      latest.current = current;
+      saved.current = current;
+      setData(current);
+      setStatus('Guardado en la nube');
+      setFailed(false);
+    } catch (error) {
+      if (latest.current !== snapshot || saving.current) return;
+      console.error('Error al cargar los datos de Amplify', error);
+      setStatus('No se pudieron cargar los datos.');
+      setFailed(true);
+    } finally {
+      readInProgress.current = false;
+    }
+  }, [store]);
+
+  const flush = useCallback(async () => {
+    let previous = saved.current;
+    if (saving.current || !previous || !latest.current) return;
+    saving.current = true;
+    setFailed(false);
+    setStatus('Guardando…');
+    try {
+      while (pendingWrite.current || latest.current !== previous) {
+        const next: PlannerData = pendingWrite.current ?? latest.current;
+        pendingWrite.current = next;
+        await store.save(previous, next);
+        pendingWrite.current = undefined;
+        saved.current = next;
+        previous = next;
+      }
+      setStatus('Guardado en la nube');
+    } catch (error) {
+      console.error('Error al guardar en Amplify', error);
+      setStatus('Cambios sin guardar.');
+      setFailed(true);
+    } finally {
+      saving.current = false;
+    }
+  }, [store]);
+
+  useEffect(() => {
+    void refresh();
+    const sync = () => {
+      if (latest.current !== saved.current) void flush();
+      else void refresh();
+    };
+    const warnBeforeLeaving = (event: BeforeUnloadEvent) => {
+      if (latest.current !== saved.current) {
+        event.preventDefault();
+        event.returnValue = true;
+      }
+    };
+    window.addEventListener('focus', sync);
+    window.addEventListener('online', sync);
+    window.addEventListener('beforeunload', warnBeforeLeaving);
+    return () => {
+      window.removeEventListener('focus', sync);
+      window.removeEventListener('online', sync);
+      window.removeEventListener('beforeunload', warnBeforeLeaving);
+    };
+  }, [flush, refresh]);
+
+  const retry = () => {
+    if (latest.current !== saved.current) void flush();
+    else void refresh();
+  };
+  const update = (next: PlannerData) => {
+    latest.current = next;
+    setData(next);
+    void flush();
+  };
+  const actions = <>
+    <button type="button" onClick={retry}>{failed ? 'Reintentar' : 'Actualizar'}</button>
+    <button type="button" disabled={saving.current || latest.current !== saved.current} onClick={signOut}>Cerrar sesión</button>
+  </>;
+
+  if (!data) return <div className="connection-status"><p role="status">{authError || status}</p>{actions}</div>;
+  return <App data={data} update={update} status={authError || status} actions={actions} />;
+}
