@@ -37,6 +37,7 @@ Resources:
         Variables:
           AMPLIFY_BACKEND_URL: !Ref AmplifyBackendUrl
           RESEND_API_KEY_PARAMETER_NAME: !Ref ResendApiKeyParameterName
+          RESEND_TO_EMAIL: antonioviye@gmail.com
           FROM_EMAIL: onboarding@resend.dev
       Policies:
         - Statement:

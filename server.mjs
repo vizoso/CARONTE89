@@ -47,7 +47,7 @@ app.post('/api/send-email', bodyLimit({ maxSize: 16 * 1024 }), async context => 
     const response = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ from: process.env.RESEND_FROM_EMAIL ?? 'onboarding@resend.dev', to: ['antonioviye@proton.me'], subject, text }),
+      body: JSON.stringify({ from: process.env.RESEND_FROM_EMAIL ?? 'onboarding@resend.dev', to: [process.env.RESEND_TO_EMAIL ?? 'antonioviye@gmail.com'], subject, text }),
     });
     if (!response.ok) {
       console.error('Resend rechazó el correo', response.status, await response.text());

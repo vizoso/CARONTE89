@@ -41,7 +41,7 @@ El plan Basic cuesta 0 USD al mes y pausa los recursos que agotan su cuota. Si d
 
 La aplicación expone la ruta backend `/api/send-email` mediante Amplify Gen 3. La clave de Resend se lee únicamente en el servidor y nunca se incluye en el frontend ni en GitHub.
 
-1. Crea una API key en Resend. Para pruebas se usa `onboarding@resend.dev` como remitente y `antonioviye@proton.me` como destinatario. Para usar un remitente propio, debes verificar un dominio que controles en Resend; no se puede usar `@proton.me` como remitente sin controlar ese dominio.
+1. Crea una API key en Resend. Para pruebas se usa `onboarding@resend.dev` como remitente y `antonioviye@gmail.com` como destinatario autorizado. Para usar un remitente o destinatario propio, debes verificar un dominio que controles en Resend; no se puede usar `@proton.me` como remitente sin controlar ese dominio.
 2. Configura el secreto en los entornos de Amplify:
    `aws amplifygen3 var set RESEND_API_KEY --secret --app caronte89 -e preview -e production --region us-east-1`
 3. Despliega la aplicación para que el servidor reciba el secreto.

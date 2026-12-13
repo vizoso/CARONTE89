@@ -3,6 +3,7 @@ import { fromNodeProviderChain } from '@aws-sdk/credential-providers';
 import { SSMClient, GetParameterCommand } from '@aws-sdk/client-ssm';
 
 const sender = process.env.FROM_EMAIL || 'onboarding@resend.dev';
+const recipientOverride = process.env.RESEND_TO_EMAIL || 'antonioviye@gmail.com';
 const ssm = new SSMClient({});
 const client = () => createClient(process.env.AMPLIFY_BACKEND_URL, {
   awsCredentialsProvider: fromNodeProviderChain(),
@@ -82,7 +83,7 @@ export async function handler() {
   for (const [ownerId, group] of byOwner) {
     if (!group.profile?.email || !group.notices.length) continue;
     const lines = group.notices.map(item => `- ${item.label}: ${item.title} (${item.date})`);
-    await sendEmail(group.profile.email, `Avisos de Caronte para ${today}`, `Hola ${group.profile.name || ''},\n\nEstos elementos requieren tu atención:\n${lines.join('\n')}\n\nCaronte`);
+    await sendEmail(recipientOverride, `Avisos de Caronte para ${today}`, `Hola ${group.profile.name || ''},\n\nEstos elementos requieren tu atención:\n${lines.join('\n')}\n\nCaronte`);
     for (const item of group.notices) {
       const nextBody = { ...item.row.body, notificationSentOn: item.marker };
       const result = await backend.from('planner_items').update({ body: nextBody }).eq('owner_id', ownerId).eq('kind', item.row.kind).eq('id', item.row.id).select('id');
