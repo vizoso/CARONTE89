@@ -106,6 +106,15 @@ export default function CloudPlanner({ store, backend, signOut, authError }: {
     if (!response.ok) throw new Error(result.message || 'No se pudo enviar el correo.');
     return result.message || 'Correo enviado correctamente.';
   };
+  const enableTwoFactor = async (password: string) => {
+    const result = await backend.auth.twoFactor.enable({ password, issuer: 'Caronte89 Planner' });
+    if (result.error || !result.data?.totpURI || !result.data.backupCodes) throw new Error(result.error?.message || 'No se pudo generar el QR de 2FA.');
+    return { totpURI: result.data.totpURI, backupCodes: result.data.backupCodes };
+  };
+  const verifyTwoFactor = async (code: string) => {
+    const result = await backend.auth.twoFactor.verifyTotp({ code });
+    if (result.error) throw new Error(result.error.message || 'El código de 2FA no es válido.');
+  };
   const update = (next: PlannerData) => {
     latest.current = next;
     setData(next);
@@ -118,5 +127,5 @@ export default function CloudPlanner({ store, backend, signOut, authError }: {
   </>;
 
   if (!data) return <div className="connection-status"><p role="status">{authError || status}</p>{actions}</div>;
-  return <App data={data} update={update} status={authError || status} actions={actions} onSendEmail={sendEmail} />;
+  return <App data={data} update={update} status={authError || status} actions={actions} onSendEmail={sendEmail} onEnableTwoFactor={enableTwoFactor} onVerifyTwoFactor={verifyTwoFactor} />;
 }
