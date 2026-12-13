@@ -13,6 +13,19 @@
         "minPasswordLength": 12,
         "requireEmailVerification": true
       },
+      "trustedOrigins": ["https://localhost"],
+      "plugins": {
+        "twoFactor": {
+          "enabled": true,
+          "otp": { "enabled": false }
+        }
+      },
+      "session": {
+        "expiresIn": 86400,
+        "updateAge": 3600,
+        "freshAge": 3600
+      },
+      "rateLimit": { "enabled": true },
       "platform": {
         "hostedUi": { "enabled": true }
       }

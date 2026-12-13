@@ -1,4 +1,4 @@
-const CACHE = 'planner-shell-v2';
+const CACHE = 'planner-shell-v3';
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.add('/')).then(() => self.skipWaiting()));
@@ -10,5 +10,13 @@ self.addEventListener('activate', event => {
 
 self.addEventListener('fetch', event => {
   if (event.request.mode !== 'navigate' || new URL(event.request.url).origin !== self.location.origin) return;
-  event.respondWith(fetch(event.request).catch(async () => (await caches.match('/')) ?? Response.error()));
+  event.respondWith(
+    fetch(event.request, { cache: 'no-store' }).then(response => {
+      if (response.ok) {
+        const copy = response.clone();
+        void caches.open(CACHE).then(cache => cache.put('/', copy));
+      }
+      return response;
+    }).catch(async () => (await caches.match('/')) ?? Response.error()),
+  );
 });

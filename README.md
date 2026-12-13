@@ -41,7 +41,7 @@ El plan Basic cuesta 0 USD al mes y pausa los recursos que agotan su cuota. Si d
 
 La aplicación expone la ruta backend `/api/send-email` mediante Amplify Gen 3. La clave de Resend se lee únicamente en el servidor y nunca se incluye en el frontend ni en GitHub.
 
-1. Crea una API key en Resend y verifica `antonioviye@proton.me` como remitente.
+1. Crea una API key en Resend. Para pruebas se usa `onboarding@resend.dev` como remitente y `antonioviye@proton.me` como destinatario. Para usar un remitente propio, debes verificar un dominio que controles en Resend; no se puede usar `@proton.me` como remitente sin controlar ese dominio.
 2. Configura el secreto en los entornos de Amplify:
    `aws amplifygen3 var set RESEND_API_KEY --secret --app caronte89 -e preview -e production --region us-east-1`
 3. Despliega la aplicación para que el servidor reciba el secreto.
@@ -58,3 +58,15 @@ La plantilla [functions/notifications/template.yaml](./functions/notifications/t
 - guarda `notificationSentOn` para no repetir el mismo aviso.
 
 La Lambda necesita una copia de la clave de Resend en un parámetro `SSM SecureString`, la URL del backend y el ARN de la rama de Amplify. La creación del parámetro y el despliegue son pasos de infraestructura independientes del despliegue de Amplify; no se ejecutan automáticamente desde el frontend. La plantilla restringe `amplifygen3:Connect` al ARN de esa rama.
+
+## Aplicación Android
+
+La base de Capacitor está preparada en [capacitor.config.ts](./capacitor.config.ts) y [android/](./android/). Reutiliza el mismo frontend, autenticación y backend de Amplify:
+
+```bash
+npm run build
+npx cap sync android
+npx cap open android
+```
+
+Desde Android Studio se puede ejecutar en un móvil o generar un APK firmado. La app móvil usa `https://localhost` como origen interno, ya incluido en los orígenes permitidos de autenticación.

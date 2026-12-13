@@ -23,7 +23,7 @@ function LocalPlanner() {
 
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    void navigator.serviceWorker.register('/sw.js').catch(error => console.error(error));
+    void navigator.serviceWorker.register('/sw.js').then(registration => registration.update()).catch(error => console.error(error));
   });
 }
 

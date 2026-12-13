@@ -32,7 +32,7 @@ Resources:
         Variables:
           AMPLIFY_BACKEND_URL: !Ref AmplifyBackendUrl
           RESEND_API_KEY_PARAMETER_NAME: !Ref ResendApiKeyParameterName
-          FROM_EMAIL: antonioviye@proton.me
+          FROM_EMAIL: onboarding@resend.dev
       Policies:
         - Statement:
             - Effect: Allow

@@ -2,6 +2,8 @@
 
 Esta función se ejecuta una vez al día en `Europe/Madrid` mediante EventBridge Scheduler.
 
+El remitente de prueba es `onboarding@resend.dev` y los avisos se envían a la dirección configurada en el perfil. Para usar un remitente propio, verifica un dominio que controles en Resend.
+
 ## Paso manual requerido: guardar la clave de Resend
 
 En la consola AWS, región `us-east-1`:

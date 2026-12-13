@@ -2,7 +2,7 @@ import { createClient } from '@aws-amplifygen3/backend-client-js';
 import { fromNodeProviderChain } from '@aws-sdk/credential-providers';
 import { SSMClient, GetParameterCommand } from '@aws-sdk/client-ssm';
 
-const sender = process.env.FROM_EMAIL || 'antonioviye@proton.me';
+const sender = process.env.FROM_EMAIL || 'onboarding@resend.dev';
 const ssm = new SSMClient({});
 const client = () => createClient(process.env.AMPLIFY_BACKEND_URL, {
   awsCredentialsProvider: fromNodeProviderChain(),
