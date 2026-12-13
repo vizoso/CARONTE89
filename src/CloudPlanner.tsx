@@ -16,6 +16,7 @@ export default function CloudPlanner({ store, signOut, authError }: {
   const pendingWrite = useRef<PlannerData>();
   const saving = useRef(false);
   const readInProgress = useRef(false);
+  const flushTimer = useRef<ReturnType<typeof setTimeout>>();
 
   const refresh = useCallback(async () => {
     if (readInProgress.current || saving.current || saved.current !== latest.current) return;
@@ -80,6 +81,7 @@ export default function CloudPlanner({ store, signOut, authError }: {
     window.addEventListener('online', sync);
     window.addEventListener('beforeunload', warnBeforeLeaving);
     return () => {
+      if (flushTimer.current) clearTimeout(flushTimer.current);
       window.removeEventListener('focus', sync);
       window.removeEventListener('online', sync);
       window.removeEventListener('beforeunload', warnBeforeLeaving);
@@ -93,7 +95,8 @@ export default function CloudPlanner({ store, signOut, authError }: {
   const update = (next: PlannerData) => {
     latest.current = next;
     setData(next);
-    void flush();
+    if (flushTimer.current) clearTimeout(flushTimer.current);
+    flushTimer.current = setTimeout(() => { flushTimer.current = undefined; void flush(); }, 700);
   };
   const actions = <>
     <button type="button" onClick={retry}>{failed ? 'Reintentar' : 'Actualizar'}</button>

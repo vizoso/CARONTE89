@@ -1,4 +1,4 @@
-import type { PlannerData, Task, Project, Note, Reminder } from './types';
+import type { PlannerData, Task, Project, Note, ProjectFile, Reminder } from './types';
 
 const KEY = 'my-personal-planner:data:v1';
 const seed: PlannerData = {
@@ -15,10 +15,32 @@ const seed: PlannerData = {
 export function loadData(): PlannerData {
   try {
     const stored = JSON.parse(localStorage.getItem(KEY) ?? '') as Partial<PlannerData>;
-    return { ...seed, ...stored, files: stored.files ?? [] };
+    return normalizeData(stored, seed);
   } catch { return seed; }
 }
 export function saveData(data: PlannerData) { localStorage.setItem(KEY, JSON.stringify(data)); }
 export function uid(prefix: string) { return `${prefix}-${crypto.randomUUID?.() ?? Date.now()}`; }
 export const api = { loadData, saveData, uid };
-export type Entity = Task | Project | Note | Reminder;
+export type Entity = Task | Project | Note | ProjectFile | Reminder;
+
+function isRecord(value: unknown): value is Record<string, unknown> { return typeof value === 'object' && value !== null; }
+function stringValue(value: unknown, fallback = '') { return typeof value === 'string' ? value : fallback; }
+function booleanValue(value: unknown, fallback = false) { return typeof value === 'boolean' ? value : fallback; }
+
+export function normalizeData(value: unknown, fallback: PlannerData = seed): PlannerData {
+  const source = isRecord(value) ? value : {};
+  const tasks = Array.isArray(source.tasks) ? source.tasks.filter(isRecord).filter(item => stringValue(item.id) && stringValue(item.title)).map(item => ({
+    id: stringValue(item.id), title: stringValue(item.title), description: stringValue(item.description),
+    status: ['pending', 'progress', 'done', 'cancelled'].includes(stringValue(item.status)) ? item.status as Task['status'] : 'pending',
+    priority: ['urgent', 'high', 'medium', 'low'].includes(stringValue(item.priority)) ? item.priority as Task['priority'] : 'medium',
+    dueDate: stringValue(item.dueDate) || undefined, projectId: stringValue(item.projectId) || undefined,
+    tags: Array.isArray(item.tags) ? item.tags.filter((tag): tag is string => typeof tag === 'string') : [], createdAt: stringValue(item.createdAt, new Date().toISOString()),
+  })) : fallback.tasks;
+  const projects = Array.isArray(source.projects) ? source.projects.filter(isRecord).filter(item => stringValue(item.id) && stringValue(item.name)).map(item => ({
+    id: stringValue(item.id), name: stringValue(item.name), description: stringValue(item.description), color: stringValue(item.color, '#8b5cf6'), archived: booleanValue(item.archived), targetDate: stringValue(item.targetDate) || undefined,
+  })) : fallback.projects;
+  const notes = Array.isArray(source.notes) ? source.notes.filter(isRecord).filter(item => stringValue(item.id)).map(item => ({ id: stringValue(item.id), title: stringValue(item.title, 'Sin título'), content: stringValue(item.content), favorite: booleanValue(item.favorite), updatedAt: stringValue(item.updatedAt, new Date().toISOString()), projectId: stringValue(item.projectId) || undefined })) : fallback.notes;
+  const files = Array.isArray(source.files) ? source.files.filter(isRecord).filter(item => stringValue(item.id) && stringValue(item.name) && stringValue(item.dataUrl)).map(item => ({ id: stringValue(item.id), projectId: stringValue(item.projectId) || undefined, taskId: stringValue(item.taskId) || undefined, name: stringValue(item.name), type: stringValue(item.type, 'application/octet-stream'), size: typeof item.size === 'number' ? item.size : 0, dataUrl: stringValue(item.dataUrl), uploadedAt: stringValue(item.uploadedAt, new Date().toISOString()) })) : fallback.files;
+  const reminders = Array.isArray(source.reminders) ? source.reminders.filter(isRecord).filter(item => stringValue(item.id) && stringValue(item.title)).map(item => ({ id: stringValue(item.id), title: stringValue(item.title), date: stringValue(item.date), completed: booleanValue(item.completed) })) : fallback.reminders;
+  return { tasks, projects, notes, files, reminders };
+}

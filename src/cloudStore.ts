@@ -1,5 +1,6 @@
 import type { createClient } from '@aws-amplifygen3/backend-client-js';
 import type { PlannerData } from './types';
+import { normalizeData } from './store';
 
 type Kind = keyof PlannerData;
 type Item = PlannerData[Kind][number];
@@ -71,9 +72,10 @@ export function createCloudStore(backend: Backend) {
         }
         if (data.length < pageSize) break;
       }
-      result.tasks.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
-      result.reminders.sort((a, b) => a.date.localeCompare(b.date));
-      return result;
+      const normalized = normalizeData(result, { tasks: [], projects: [], notes: [], files: [], reminders: [] });
+      normalized.tasks.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+      normalized.reminders.sort((a, b) => a.date.localeCompare(b.date));
+      return normalized;
     },
     async save(previous: PlannerData, next: PlannerData) {
       for (const kind of kinds) {
