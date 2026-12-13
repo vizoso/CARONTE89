@@ -1,0 +1,58 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: Daily Caronte deadline and reminder notifications
+
+Parameters:
+  AmplifyBackendUrl:
+    Type: String
+    Description: URL of the Amplify Gen 3 backend for this branch
+  AmplifyBranchArn:
+    Type: String
+    Description: ARN of the Amplify Gen 3 branch for this function
+  ResendApiKeyParameterName:
+    Type: String
+    Default: /caronte89/resend-api-key
+    Description: SSM SecureString parameter containing the Resend API key
+  ScheduleExpression:
+    Type: String
+    Default: cron(0 8 * * ? *)
+    Description: Daily schedule in Europe/Madrid time
+
+Resources:
+  NotificationsFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: caronte89-daily-notifications
+      Runtime: nodejs22.x
+      Handler: index.handler
+      CodeUri: .
+      MemorySize: 256
+      Timeout: 60
+      Environment:
+        Variables:
+          AMPLIFY_BACKEND_URL: !Ref AmplifyBackendUrl
+          RESEND_API_KEY_PARAMETER_NAME: !Ref ResendApiKeyParameterName
+          FROM_EMAIL: antonioviye@proton.me
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action: amplifygen3:Connect
+              Resource: !Ref AmplifyBranchArn
+            - Effect: Allow
+              Action: ssm:GetParameter
+              Resource: !Sub arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter${ResendApiKeyParameterName}
+      Events:
+        DailySchedule:
+          Type: ScheduleV2
+          Properties:
+            ScheduleExpression: !Ref ScheduleExpression
+            ScheduleExpressionTimezone: Europe/Madrid
+            FlexibleTimeWindow:
+              Mode: 'OFF'
+            RetryPolicy:
+              MaximumEventAgeInSeconds: 3600
+              MaximumRetryAttempts: 2
+
+Outputs:
+  NotificationsFunctionArn:
+    Value: !GetAtt NotificationsFunction.Arn

@@ -2,8 +2,8 @@
   "name": "caronte89",
   "deploy": {
     "install": "npm ci",
-    "build": "node -e \"if (!process.env.AMPLIFY_BACKEND_URL || !process.env.AMPLIFY_BACKEND_PUBLISHABLE_KEY) process.exit(1)\" && npm run build",
-    "output_directory": "dist"
+    "build": "npx @aws-amplifygen3/adapter-nodejs build --entrypoint server.mjs --route /api --static-dir dist",
+    "output_directory": ".amplify"
   },
   "backend": {
     "auth": {

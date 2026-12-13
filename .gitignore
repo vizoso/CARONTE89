@@ -1,5 +1,10 @@
 node_modules/
 dist/
+/.amplify/
+/.amplify.staging-*/
+/.aws-sam/
+/functions/notifications/node_modules/
+/functions/notifications/packaged.yaml
 *.tsbuildinfo
 amplify_outputs.json
 .env

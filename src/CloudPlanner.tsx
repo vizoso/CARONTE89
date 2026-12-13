@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import App from './App';
-import type { createCloudStore } from './cloudStore';
+import type { Backend, createCloudStore } from './cloudStore';
 import type { PlannerData } from './types';
 
-export default function CloudPlanner({ store, signOut, authError }: {
+export default function CloudPlanner({ store, backend, signOut, authError }: {
   store: ReturnType<typeof createCloudStore>;
+  backend: Backend;
   signOut: () => void;
   authError: string;
 }) {
@@ -92,6 +93,19 @@ export default function CloudPlanner({ store, signOut, authError }: {
     if (latest.current !== saved.current) void flush();
     else void refresh();
   };
+  const sendEmail = async (subject: string, text: string) => {
+    const session = await backend.auth.getSession();
+    const token = session.data?.session?.access_token;
+    if (session.error || !token) throw new Error('La sesión ha caducado.');
+    const response = await fetch('/api/send-email', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ subject, text }),
+    });
+    const result = await response.json() as { message?: string };
+    if (!response.ok) throw new Error(result.message || 'No se pudo enviar el correo.');
+    return result.message || 'Correo enviado correctamente.';
+  };
   const update = (next: PlannerData) => {
     latest.current = next;
     setData(next);
@@ -104,5 +118,5 @@ export default function CloudPlanner({ store, signOut, authError }: {
   </>;
 
   if (!data) return <div className="connection-status"><p role="status">{authError || status}</p>{actions}</div>;
-  return <App data={data} update={update} status={authError || status} actions={actions} />;
+  return <App data={data} update={update} status={authError || status} actions={actions} onSendEmail={sendEmail} />;
 }

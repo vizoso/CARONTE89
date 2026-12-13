@@ -35,7 +35,7 @@ export default function CloudSession({ backend }: { backend: Backend }) {
     }
   }
 
-  if (userId) return <CloudPlanner key={userId} store={store} signOut={signOut} authError={error} />;
+  if (userId) return <CloudPlanner key={userId} backend={backend} store={store} signOut={signOut} authError={error} />;
   if (userId === undefined) return <div className="connection-status" role="status">Comprobando la sesión…</div>;
 
   const redirectUri = window.location.origin + '/';

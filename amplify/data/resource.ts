@@ -6,7 +6,7 @@ const schema = a.schema({
   Note: a.model({ title: a.string().required(), content: a.string(), favorite: a.boolean(), projectId: a.string() }).authorization(allow => [allow.owner()]),
   ProjectFile: a.model({ projectId: a.string(), taskId: a.string(), name: a.string().required(), type: a.string(), size: a.integer(), dataUrl: a.string().required(), uploadedAt: a.datetime().required() }).authorization(allow => [allow.owner()]),
   KnowledgeArticle: a.model({ title: a.string().required(), content: a.string(), category: a.string(), tags: a.string().array(), projectId: a.string(), sourceNoteId: a.string(), archived: a.boolean(), createdAt: a.datetime().required(), updatedAt: a.datetime().required() }).authorization(allow => [allow.owner()]),
-  Profile: a.model({ name: a.string().required(), avatarDataUrl: a.string(), updatedAt: a.datetime().required() }).authorization(allow => [allow.owner()]),
+  Profile: a.model({ name: a.string().required(), email: a.string().required(), avatarDataUrl: a.string(), emailNotifications: a.boolean(), updatedAt: a.datetime().required() }).authorization(allow => [allow.owner()]),
   Reminder: a.model({ title: a.string().required(), date: a.datetime().required(), completed: a.boolean() }).authorization(allow => [allow.owner()])
 });
 export type Schema = ClientSchema<typeof schema>;

@@ -37,4 +37,24 @@ El plan Basic cuesta 0 USD al mes y pausa los recursos que agotan su cuota. Si d
 - Tema claro/oscuro y diseño responsive.
 - Manifest PWA y service worker de shell.
 
-Las notificaciones push, ejecución programada de recordatorios e importación validada quedan deliberadamente como siguientes fases: no se presentan como implementadas hasta conectar una infraestructura de entrega y sincronización real.
+## Correo con Resend
+
+La aplicación expone la ruta backend `/api/send-email` mediante Amplify Gen 3. La clave de Resend se lee únicamente en el servidor y nunca se incluye en el frontend ni en GitHub.
+
+1. Crea una API key en Resend y verifica `antonioviye@proton.me` como remitente.
+2. Configura el secreto en los entornos de Amplify:
+   `aws amplifygen3 var set RESEND_API_KEY --secret --app caronte89 -e preview -e production --region us-east-1`
+3. Despliega la aplicación para que el servidor reciba el secreto.
+
+El límite gratuito y las condiciones de Resend pueden cambiar; consulta sus [precios actuales](https://resend.com/pricing).
+
+## Avisos automáticos diarios
+
+La plantilla [functions/notifications/template.yaml](./functions/notifications/template.yaml) crea una Lambda de bajo consumo y un EventBridge Scheduler en horario `Europe/Madrid`:
+
+- un día antes avisa de tareas y proyectos con fecha límite;
+- el día indicado avisa de recordatorios del calendario;
+- respeta `emailNotifications` del perfil;
+- guarda `notificationSentOn` para no repetir el mismo aviso.
+
+La Lambda necesita una copia de la clave de Resend en un parámetro `SSM SecureString`, la URL del backend y el ARN de la rama de Amplify. La creación del parámetro y el despliegue son pasos de infraestructura independientes del despliegue de Amplify; no se ejecutan automáticamente desde el frontend. La plantilla restringe `amplifygen3:Connect` al ARN de esa rama.
